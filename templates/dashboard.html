@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5fa;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #183153;
+        }
+
+        .cards {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            flex: 1;
+            min-width: 180px;
+            box-shadow: 0 3px 12px #ddd;
+        }
+
+        .card h3 {
+            color: #666;
+        }
+
+        .card p {
+            font-size: 25px;
+            font-weight: bold;
+            color: #1769aa;
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #183153;
+            color: white;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #1769aa;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Shopping Cart Dashboard</h1>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Products</h3>
+            <p>{{ total_products }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Cart Quantity</h3>
+            <p>{{ total_quantity }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Amount</h3>
+            <p>₹{{ total_amount }}</p>
+        </div>
+    </div>
+
+    <h2>Cart Products</h2>
+
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Product Name</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Total</th>
+        </tr>
+
+        {% for item in cart_items %}
+        <tr>
+            <td>{{ item.id }}</td>
+            <td>{{ item.name }}</td>
+            <td>₹{{ item.price }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>₹{{ item.price * item.quantity }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5">No products in cart</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h3>Shipping: ₹{{ shipping }}</h3>
+    <h2>Grand Total: ₹{{ grand_total }}</h2>
+
+    <a href="/">Back to Home</a>
+
+</div>
+</body>
+</html>

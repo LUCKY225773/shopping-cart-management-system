@@ -1,0 +1,196 @@
+
+from flask import Flask, render_template, request, redirect, url_for
+
+app = Flask(__name__)
+
+# 1. LIST
+products = [
+    (1, "Italy Pizza", "Extra cheese and topping", 681, "https://images.unsplash.com/photo- pizza"),
+    (2, "Combo Plate", "Delicious food combo", 450, ""),
+    (3, "Spanish Rice", "Extra garlic and vegetables", 350, "")
+]
+
+cart = [
+    {"id": 1, "quantity": 1},
+    {"id": 2, "quantity": 1},
+    {"id": 3, "quantity": 1}
+]
+
+
+# Find product using its ID
+def find_product(product_id):
+    for product in products:
+        if product[0] == product_id:
+            return product
+    return None
+
+
+# 4. ADD PRODUCT FUNCTION
+def add_product(name, description, price, quantity, image):
+    new_id = max([p[0] for p in products], default=0) + 1
+
+    # 2. TUPLE
+    new_product = (
+        new_id,
+        name,
+        description,
+        price,
+        image
+    )
+
+    # 3. APPEND
+    products.append(new_product)
+
+    cart.append({
+        "id": new_id,
+        "quantity": quantity
+    })
+
+
+@app.route("/")
+def home():
+
+    cart_items = []
+    prices = []
+    subtotal = 0
+    cart_quantity = 0
+
+    # 12. FOR LOOP
+    for item in cart:
+        product = find_product(item["id"])
+
+        if product:
+            quantity = item["quantity"]
+            price = product[3]
+
+            cart_items.append({
+                "id": product[0],
+                "name": product[1],
+                "description": product[2],
+                "price": price,
+                "image": product[4],
+                "quantity": quantity
+            })
+
+            prices.append(price)
+            subtotal += price * quantity
+            cart_quantity += quantity
+
+    # 2. TUPLE
+    price_tuple = tuple(prices)
+
+    # 5. MIN
+    min_price = min(price_tuple) if price_tuple else 0
+
+    # 6. MAX
+    max_price = max(price_tuple) if price_tuple else 0
+
+    # 7. TOTAL
+    total_price = sum(
+        item["price"] * item["quantity"]
+        for item in cart_items
+    )
+
+    # 8. INDEX and 9. COUNT
+    target_price = price_tuple[0] if price_tuple else 0
+
+    first_index = (
+        price_tuple.index(target_price)
+        if price_tuple else -1
+    )
+
+    price_count = (
+        price_tuple.count(target_price)
+        if price_tuple else 0
+    )
+
+    # 11. LEN
+    product_count = len(products)
+
+    shipping = 4 if subtotal > 0 else 0
+    grand_total = total_price + shipping
+
+    return render_template(
+        "index.html",
+        products=products,
+        cart_items=cart_items,
+        price_tuple=price_tuple,
+        min_price=min_price,
+        max_price=max_price,
+        total_price=total_price,
+        subtotal=subtotal,
+        shipping=shipping,
+        grand_total=grand_total,
+        product_count=product_count,
+        cart_count=cart_quantity,
+        price_count=price_count,
+        first_index=first_index,
+        target_price=target_price
+    )
+
+
+# 4. ADD
+@app.route("/add_product", methods=["POST"])
+def add():
+    name = request.form.get("name", "").strip()
+    description = request.form.get("description", "").strip()
+    price = request.form.get("price", "0")
+    quantity = request.form.get("quantity", "1")
+    image = request.form.get("image", "").strip()
+
+    try:
+        price = float(price)
+        quantity = int(quantity)
+
+        if name and price > 0 and quantity > 0:
+            add_product(
+                name, description, price, quantity, image
+            )
+
+    except ValueError:
+        pass
+
+    return redirect(url_for("home"))
+
+
+# Increase quantity
+@app.route("/increase/<int:product_id>")
+def increase(product_id):
+    for item in cart:
+        if item["id"] == product_id:
+            item["quantity"] += 1
+            break
+
+    return redirect(url_for("home"))
+
+
+# Decrease quantity
+@app.route("/decrease/<int:product_id>")
+def decrease(product_id):
+    for item in cart:
+        if item["id"] == product_id:
+            if item["quantity"] > 1:
+                item["quantity"] -= 1
+            break
+
+    return redirect(url_for("home"))
+
+
+# 10. REMOVE
+@app.route("/remove/<int:product_id>")
+def remove(product_id):
+    for item in cart:
+        if item["id"] == product_id:
+            cart.remove(item)
+            break
+
+    return redirect(url_for("home"))
+
+
+@app.route("/checkout", methods=["POST"])
+def checkout():
+    return redirect(url_for("home"))
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

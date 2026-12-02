@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart Management System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .container {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 0.9fr;
+            gap: 20px;
+            max-width: 1500px;
+            width: 95%;
+            margin: 25px auto;
+            align-items: start;
+        }
+
+        .left-section, .dashboard-section, .payment-card {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            min-width: 0;
+        }
+
+        .dashboard-section h2 {
+            color: #183153;
+            margin-bottom: 18px;
+        }
+
+        .dash-card {
+            padding: 18px;
+            background: #f0f5ff;
+            border-radius: 10px;
+            margin-bottom: 14px;
+        }
+
+        .dash-card p {
+            color: #666;
+            margin: 0 0 8px;
+        }
+
+        .dash-card h3 {
+            color: #1769aa;
+            font-size: 25px;
+            margin: 0;
+        }
+
+        .dashboard-list {
+            padding: 15px;
+            background: #f8f9fc;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .dashboard-list p {
+            border-bottom: 1px solid #ddd;
+            padding: 8px 0;
+            margin: 0;
+        }
+
+        .dashboard-total {
+            background: #183153;
+            color: white;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .dashboard-total h3 {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 1000px) {
+            .container {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .payment-card {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-card {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="top-header">
+    <h1>🛒 Shopping Cart Management System</h1>
+    <p>Manage Products, Prices and Shopping Cart</p>
+</header>
+
+<div class="container">
+
+    <!-- LEFT SIDE: SHOPPING CART -->
+    <main class="left-section">
+
+        <h2>Shopping Cart</h2>
+
+        <p class="subtitle">
+            You have {{ cart_count }} items in your cart
+        </p>
+
+        <section class="add-product">
+            <h2>+ Add New Product</h2>
+
+            <form action="{{ url_for('add_product_page') }}" method="POST">
+
+                <input type="text" name="name"
+                       placeholder="Product Name" required>
+
+                <input type="text" name="description"
+                       placeholder="Product Description">
+
+                <input type="number" name="price"
+                       placeholder="Product Price"
+                       min="0.01" step="0.01" required>
+
+                <input type="number" name="quantity"
+                       placeholder="Quantity"
+                       min="1" value="1" required>
+
+                <input type="url" name="image"
+                       placeholder="Product Image URL (optional)">
+
+                <button type="submit" class="add-btn">
+                    Add Product
+                </button>
+            </form>
+        </section>
+
+        <h2 class="cart-heading">Your Products</h2>
+
+        {% for item in cart_items %}
+        <div class="product-card">
+
+            {% if item.image %}
+                <img src="{{ item.image }}" alt="{{ item.name }}">
+            {% else %}
+                <div class="product-placeholder">🛍️</div>
+            {% endif %}
+
+            <div class="product-info">
+                <h3>{{ item.name }}</h3>
+                <p>{{ item.description }}</p>
+                <p class="unit-price">Price: ₹{{ item.price }}</p>
+            </div>
+
+            <div class="quantity">
+                <a href="{{ url_for('decrease_page', product_id=item.id) }}">−</a>
+                <span>{{ item.quantity }}</span>
+                <a href="{{ url_for('increase_page', product_id=item.id) }}">+</a>
+            </div>
+
+            <div class="price">
+                ₹{{ item.price * item.quantity }}
+            </div>
+
+            <a class="delete"
+               href="{{ url_for('remove_page', product_id=item.id) }}">🗑</a>
+        </div>
+
+        {% else %}
+        <p class="empty">Your cart is empty. Add a product!</p>
+        {% endfor %}
+
+        <!-- PRODUCT ANALYSIS -->
+        <section class="analysis">
+            <h2>Product Analysis</h2>
+
+            <div class="analysis-grid">
+                <div>
+                    <p>Minimum Price</p>
+                    <h3>₹{{ min_price }}</h3>
+                </div>
+
+                <div>
+                    <p>Maximum Price</p>
+                    <h3>₹{{ max_price }}</h3>
+                </div>
+
+                <div>
+                    <p>Product Count (Len)</p>
+                    <h3>{{ product_count }}</h3>
+                </div>
+
+                <div>
+                    <p>Cart Quantity</p>
+                    <h3>{{ cart_count }}</h3>
+                </div>
+
+                <div>
+                    <p>Price Count ({{ target_price }})</p>
+                    <h3>{{ price_count }}</h3>
+                </div>
+
+                <div>
+                    <p>First Price Index</p>
+                    <h3>{{ first_index }}</h3>
+                </div>
+
+                <div>
+                    <p>Total Price (Sum)</p>
+                    <h3>₹{{ total_price }}</h3>
+                </div>
+            </div>
+
+            <h2 style="margin-top: 25px;">Python Tuple Analysis</h2>
+
+            <div class="analysis-grid">
+                <div>
+                    <p>Price Tuple</p>
+                    <h3>{{ price_tuple }}</h3>
+                </div>
+
+                <div>
+                    <p>Tuple Length</p>
+                    <h3>{{ price_tuple | length }}</h3>
+                </div>
+
+                <div>
+                    <p>Target Price</p>
+                    <h3>₹{{ target_price }}</h3>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- MIDDLE: DASHBOARD -->
+    <section class="dashboard-section">
+
+        <h2>📊 Dashboard</h2>
+
+        <div class="dash-card">
+            <p>Total Products</p>
+            <h3>{{ product_count }}</h3>
+        </div>
+
+        <div class="dash-card">
+            <p>Cart Quantity</p>
+            <h3>{{ cart_count }}</h3>
+        </div>
+
+        <div class="dash-card">
+            <p>Minimum Price</p>
+            <h3>₹{{ min_price }}</h3>
+        </div>
+
+        <div class="dash-card">
+            <p>Maximum Price</p>
+            <h3>₹{{ max_price }}</h3>
+        </div>
+
+        <div class="dashboard-list">
+            <h3>Cart Overview</h3>
+
+            {% for item in cart_items %}
+            <p>
+                {{ item.name }}
+                <strong style="float:right;">
+                    {{ item.quantity }} × ₹{{ item.price }}
+                </strong>
+            </p>
+            {% else %}
+            <p>No products available</p>
+            {% endfor %}
+        </div>
+
+        <div class="dashboard-total">
+            <p>Grand Total</p>
+            <h3>₹{{ grand_total }}</h3>
+        </div>
+
+    </section>
+
+
+    <!-- RIGHT SIDE: ORDER SUMMARY -->
+    <aside class="payment-card">
+
+        <h2>Order Summary</h2>
+
+        <div class="card-types">
+            <span>MasterCard</span>
+            <span>VISA</span>
+            <span>RuPay</span>
+        </div>
+
+        <form action="{{ url_for('checkout_page') }}" method="POST">
+
+            <label>Customer Name</label>
+
+            <input type="text" name="name"
+                   placeholder="Enter your name" required>
+
+            <hr>
+
+            <div class="bill">
+                <p>
+                    <span>Subtotal</span>
+                    <span>₹{{ subtotal }}</span>
+                </p>
+
+                <p>
+                    <span>Shipping</span>
+                    <span>₹{{ shipping }}</span>
+                </p>
+
+                <p class="total">
+                    <span>Total Amount</span>
+                    <span>₹{{ grand_total }}</span>
+                </p>
+            </div>
+
+            <button type="submit" class="checkout-btn">
+                Checkout →
+            </button>
+
+        </form>
+
+        <p class="note">
+            Demo checkout only. No real payment is processed.
+        </p>
+
+    </aside>
+
+</div>
+
+<footer>
+    <p>Shopping Cart Management System | Python Flask Project</p>
+</footer>
+
+</body>
+</html>

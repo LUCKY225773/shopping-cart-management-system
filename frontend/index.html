@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shopping Cart Management System</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="top-header">
+    <h1>🛒 Shopping Cart Management System</h1>
+    <p>Manage Products, Prices and Shopping Cart</p>
+</header>
+
+<div class="container">
+
+    <main class="left-section">
+
+        <h2>Shopping Cart</h2>
+        <p class="subtitle" id="cart-count">Loading cart...</p>
+
+        <section class="add-product">
+            <h2>+ Add New Product</h2>
+
+            <form id="add-product-form">
+                <input type="text" name="name"
+                    placeholder="Product Name" required>
+
+                <input type="text" name="description"
+                    placeholder="Product Description">
+
+                <input type="number" name="price"
+                    placeholder="Product Price" min="0.01"
+                    step="0.01" required>
+
+                <input type="number" name="quantity"
+                    placeholder="Quantity" min="1"
+                    value="1" required>
+
+                <input type="url" name="image"
+                    placeholder="Product Image URL (optional)">
+
+                <button type="submit" class="add-btn">
+                    Add Product
+                </button>
+            </form>
+        </section>
+
+        <h2 class="cart-heading">Your Products</h2>
+
+        <div id="product-list">
+            <p>Loading products...</p>
+        </div>
+
+        <section class="analysis">
+            <h2>Product Analysis</h2>
+
+            <div class="analysis-grid">
+                <div>
+                    <p>Minimum Price</p>
+                    <h3 id="min-price">₹0</h3>
+                </div>
+
+                <div>
+                    <p>Maximum Price</p>
+                    <h3 id="max-price">₹0</h3>
+                </div>
+
+                <div>
+                    <p>Product Count (Len)</p>
+                    <h3 id="product-count">0</h3>
+                </div>
+
+                <div>
+                    <p>Cart Quantity</p>
+                    <h3 id="cart-quantity">0</h3>
+                </div>
+
+                <div>
+                    <p>Price Count</p>
+                    <h3 id="price-count">0</h3>
+                </div>
+
+                <div>
+                    <p>First Price Index</p>
+                    <h3 id="first-index">-1</h3>
+                </div>
+
+                <div>
+                    <p>Total Price (Sum)</p>
+                    <h3 id="total-price">₹0</h3>
+                </div>
+            </div>
+
+            <h2 style="margin-top: 25px;">Python Tuple Analysis</h2>
+
+            <div class="analysis-grid">
+                <div>
+                    <p>Price Tuple</p>
+                    <h3 id="price-tuple">()</h3>
+                </div>
+
+                <div>
+                    <p>Tuple Length</p>
+                    <h3 id="tuple-length">0</h3>
+                </div>
+
+                <div>
+                    <p>Target Price</p>
+                    <h3 id="target-price">₹0</h3>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <aside class="payment-card">
+
+        <h2>Order Summary</h2>
+
+        <div class="card-types">
+            <span>MasterCard</span>
+            <span>VISA</span>
+            <span>RuPay</span>
+        </div>
+
+        <form id="checkout-form">
+
+            <label>Customer Name</label>
+
+            <input type="text" id="customer-name"
+                placeholder="Enter your name" required>
+
+            <hr>
+
+            <div class="bill">
+                <p>
+                    <span>Subtotal</span>
+                    <span id="subtotal">₹0</span>
+                </p>
+
+                <p>
+                    <span>Shipping</span>
+                    <span id="shipping">₹0</span>
+                </p>
+
+                <p class="total">
+                    <span>Total Amount</span>
+                    <span id="grand-total">₹0</span>
+                </p>
+            </div>
+
+            <button type="submit" class="checkout-btn">
+                Checkout →
+            </button>
+
+        </form>
+
+        <p class="note">
+            Demo checkout only. No real payment is processed.
+        </p>
+
+    </aside>
+
+</div>
+
+<footer>
+    <p>Shopping Cart Management System | Python Flask Project</p>
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>
